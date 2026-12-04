@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>DictionaryApp</RootNamespace>
+    <AssemblyName>DictionaryApp</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- F# compiles files strictly in top-to-bottom order -->
+    <Compile Include="DictionaryCore.fs" />
+    <Compile Include="MainForm.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="dictionary.json" Condition="Exists('dictionary.json')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
