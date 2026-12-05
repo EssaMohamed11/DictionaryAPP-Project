@@ -90,3 +90,60 @@ module DictionaryCore =
             "Pipeline Operator", "The |> operator in F# that passes the result of one expression as the final argument to the next."
         ]
         |> Map.ofList
+ // ---------------------------------------------------------------
+    // Helper: find the REAL key stored in the Map for a given word,
+    // ignoring upper/lower case. Returns Some key if found, None if not.
+    // ---------------------------------------------------------------
+    let private tryFindKeyCaseInsensitive (word: string) (dict: DictionaryMap) : string option =
+        let target = word.Trim()
+        dict
+        |> Map.tryPick (fun key _ ->
+            if String.Equals(key, target, StringComparison.OrdinalIgnoreCase)
+            then Some key
+            else None)
+
+    // ---------------------------------------------------------------
+    // CREATE: add a new word.
+    // ---------------------------------------------------------------
+    let addWord (word: string) (definition: string) (dict: DictionaryMap) : Result<DictionaryMap, string> =
+        if String.IsNullOrWhiteSpace word then
+            Error "Word cannot be empty."
+        elif String.IsNullOrWhiteSpace definition then
+            Error "Definition cannot be empty."
+        else
+            let trimmedWord = word.Trim()
+            let trimmedDef = definition.Trim()
+            match tryFindKeyCaseInsensitive trimmedWord dict with
+            | Some existingKey ->
+                Error (sprintf "The word '%s' already exists." existingKey)
+            | None ->
+                Ok (Map.add trimmedWord trimmedDef dict)
+
+    // ---------------------------------------------------------------
+    // UPDATE: replace the definition of an existing word.
+    // ---------------------------------------------------------------
+    let updateWord (word: string) (newDefinition: string) (dict: DictionaryMap) : Result<DictionaryMap, string> =
+        if String.IsNullOrWhiteSpace word then
+            Error "Word cannot be empty."
+        elif String.IsNullOrWhiteSpace newDefinition then
+            Error "Definition cannot be empty."
+        else
+            let trimmedDef = newDefinition.Trim()
+            match tryFindKeyCaseInsensitive word dict with
+            | Some existingKey ->
+                Ok (Map.add existingKey trimmedDef dict)
+            | None ->
+                Error (sprintf "The word '%s' was not found." (word.Trim()))
+
+    // ---------------------------------------------------------------
+    // DELETE: remove an existing word.
+    // ---------------------------------------------------------------
+    let deleteWord (word: string) (dict: DictionaryMap) : Result<DictionaryMap, string> =
+        if String.IsNullOrWhiteSpace word then
+            Error "Word cannot be empty."
+        else
+            match tryFindKeyCaseInsensitive word dict with
+            | Some existingKey ->
+                Ok (Map.remove existingKey dict)
+            | None ->
+                Error (sprintf "The word '%s' was not found." (word.Trim()))
