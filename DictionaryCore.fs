@@ -44,8 +44,6 @@ module DictionaryCore =
         else
             None
 
-    /// Case-insensitive search by word or partial keyword (and optionally definition),
-    /// ranked by match relevance and alphabetical order.
     let search (query: string) (includeDefinitions: bool) (dict: DictionaryMap) : SearchResult list =
         let cleanQuery = normalize query
 
@@ -74,10 +72,8 @@ module DictionaryCore =
             else
                 String.Compare(a.Entry.Word, b.Entry.Word, StringComparison.OrdinalIgnoreCase))
         |> Seq.toList
-    /// Empty dictionary instance.
     let empty : Dictionary = Map.empty
 
-    /// Starter dictionary populated with 8 programming and F# terms.
     let sampleDictionary : Dictionary =
         [
             "F#", "A concise, type-safe, functional-first programming language on .NET."
@@ -90,10 +86,6 @@ module DictionaryCore =
             "Pipeline Operator", "The |> operator in F# that passes the result of one expression as the final argument to the next."
         ]
         |> Map.ofList
- // ---------------------------------------------------------------
-    // Helper: find the REAL key stored in the Map for a given word,
-    // ignoring upper/lower case. Returns Some key if found, None if not.
-    // ---------------------------------------------------------------
     let private tryFindKeyCaseInsensitive (word: string) (dict: DictionaryMap) : string option =
         let target = word.Trim()
         dict
@@ -102,9 +94,6 @@ module DictionaryCore =
             then Some key
             else None)
 
-    // ---------------------------------------------------------------
-    // CREATE: add a new word.
-    // ---------------------------------------------------------------
     let addWord (word: string) (definition: string) (dict: DictionaryMap) : Result<DictionaryMap, string> =
         if String.IsNullOrWhiteSpace word then
             Error "Word cannot be empty."
@@ -119,9 +108,6 @@ module DictionaryCore =
             | None ->
                 Ok (Map.add trimmedWord trimmedDef dict)
 
-    // ---------------------------------------------------------------
-    // UPDATE: replace the definition of an existing word.
-    // ---------------------------------------------------------------
     let updateWord (word: string) (newDefinition: string) (dict: DictionaryMap) : Result<DictionaryMap, string> =
         if String.IsNullOrWhiteSpace word then
             Error "Word cannot be empty."
@@ -135,9 +121,6 @@ module DictionaryCore =
             | None ->
                 Error (sprintf "The word '%s' was not found." (word.Trim()))
 
-    // ---------------------------------------------------------------
-    // DELETE: remove an existing word.
-    // ---------------------------------------------------------------
     let deleteWord (word: string) (dict: DictionaryMap) : Result<DictionaryMap, string> =
         if String.IsNullOrWhiteSpace word then
             Error "Word cannot be empty."
