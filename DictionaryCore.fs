@@ -1,6 +1,8 @@
 namespace DictionaryApp
 
 open System
+open System.IO
+open System.Text.Json
 
 module DictionaryCore =
 
@@ -137,3 +139,81 @@ module DictionaryCore =
                 Ok (Map.remove existingKey dict)
             | None ->
                 Error (sprintf "The word '%s' was not found." (word.Trim()))
+
+    let private tryFindKeyCaseInsensitive (word: string) (dict: DictionaryMap) : string option =
+        let target = word.Trim()
+        dict
+        |> Map.tryPick (fun key _ ->
+            if String.Equals(key, target, StringComparison.OrdinalIgnoreCase)
+            then Some key
+            else None)
+
+    let addWord (word: string) (definition: string) (dict: DictionaryMap) : Result<DictionaryMap, string> =
+        if String.IsNullOrWhiteSpace word then
+            Error "Word cannot be empty."
+        elif String.IsNullOrWhiteSpace definition then
+            Error "Definition cannot be empty."
+        else
+            let trimmedWord = word.Trim()
+            let trimmedDef = definition.Trim()
+            match tryFindKeyCaseInsensitive trimmedWord dict with
+            | Some existingKey ->
+                Error (sprintf "The word '%s' already exists." existingKey)
+            | None ->
+                Ok (Map.add trimmedWord trimmedDef dict)
+
+    let updateWord (word: string) (newDefinition: string) (dict: DictionaryMap) : Result<DictionaryMap, string> =
+        if String.IsNullOrWhiteSpace word then
+            Error "Word cannot be empty."
+        elif String.IsNullOrWhiteSpace newDefinition then
+            Error "Definition cannot be empty."
+        else
+            let trimmedDef = newDefinition.Trim()
+            match tryFindKeyCaseInsensitive word dict with
+            | Some existingKey ->
+                Ok (Map.add existingKey trimmedDef dict)
+            | None ->
+                Error (sprintf "The word '%s' was not found." (word.Trim()))
+
+    let deleteWord (word: string) (dict: DictionaryMap) : Result<DictionaryMap, string> =
+        if String.IsNullOrWhiteSpace word then
+            Error "Word cannot be empty."
+        else
+            match tryFindKeyCaseInsensitive word dict with
+            | Some existingKey ->
+                Ok (Map.remove existingKey dict)
+            | None ->
+                Error (sprintf "The word '%s' was not found." (word.Trim()))
+
+    let defaultFilePath = "dictionary.json"
+
+    let private toPlainDictionary (dict: DictionaryMap) : Collections.Generic.Dictionary<string, string> =
+        let plain = Collections.Generic.Dictionary<string, string>()
+        dict |> Map.iter (fun word definition -> plain.[word] <- definition)
+        plain
+
+    let saveToFile (filePath: string) (dict: DictionaryMap) : Result<unit, string> =
+        try
+            let options = JsonSerializerOptions(WriteIndented = true)
+            let json = JsonSerializer.Serialize(toPlainDictionary dict, options)
+            File.WriteAllText(filePath, json)
+            Ok ()
+        with ex ->
+            Error $"Could not save dictionary to '{filePath}': {ex.Message}"
+    let loadFromFile (filePath: string) : Result<DictionaryMap, string> =
+        if not (File.Exists filePath) then
+            Ok empty
+        else
+            try
+                let json = File.ReadAllText(filePath)
+                let plain = JsonSerializer.Deserialize<Collections.Generic.Dictionary<string, string>>(json)
+
+                if isNull (box plain) then
+                    Ok empty
+                else
+                    plain
+                    |> Seq.map (fun kvp -> normalize kvp.Key, normalize kvp.Value)
+                    |> Map.ofSeq
+                    |> Ok
+            with ex ->
+                Error $"Could not load dictionary from '{filePath}': {ex.Message}"
