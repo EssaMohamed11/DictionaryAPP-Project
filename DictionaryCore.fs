@@ -9,6 +9,7 @@ module DictionaryCore =
           Definition: string }
 
     type DictionaryMap = Map<string, string>
+    type Dictionary = DictionaryMap
 
     type SearchMatchKind =
         | Unfiltered = 0
@@ -72,6 +73,11 @@ module DictionaryCore =
             else
                 String.Compare(a.Entry.Word, b.Entry.Word, StringComparison.OrdinalIgnoreCase))
         |> Seq.toList
+
+    let searchWords (keyword: string) (dict: Dictionary) : (string * string) list =
+        search keyword true dict
+        |> List.map (fun r -> r.Entry.Word, r.Entry.Definition)
+
     let empty : Dictionary = Map.empty
 
     let sampleDictionary : Dictionary =
@@ -86,6 +92,7 @@ module DictionaryCore =
             "Pipeline Operator", "The |> operator in F# that passes the result of one expression as the final argument to the next."
         ]
         |> Map.ofList
+
     let private tryFindKeyCaseInsensitive (word: string) (dict: DictionaryMap) : string option =
         let target = word.Trim()
         dict
