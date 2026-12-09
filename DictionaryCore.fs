@@ -140,50 +140,6 @@ module DictionaryCore =
             | None ->
                 Error (sprintf "The word '%s' was not found." (word.Trim()))
 
-    let private tryFindKeyCaseInsensitive (word: string) (dict: DictionaryMap) : string option =
-        let target = word.Trim()
-        dict
-        |> Map.tryPick (fun key _ ->
-            if String.Equals(key, target, StringComparison.OrdinalIgnoreCase)
-            then Some key
-            else None)
-
-    let addWord (word: string) (definition: string) (dict: DictionaryMap) : Result<DictionaryMap, string> =
-        if String.IsNullOrWhiteSpace word then
-            Error "Word cannot be empty."
-        elif String.IsNullOrWhiteSpace definition then
-            Error "Definition cannot be empty."
-        else
-            let trimmedWord = word.Trim()
-            let trimmedDef = definition.Trim()
-            match tryFindKeyCaseInsensitive trimmedWord dict with
-            | Some existingKey ->
-                Error (sprintf "The word '%s' already exists." existingKey)
-            | None ->
-                Ok (Map.add trimmedWord trimmedDef dict)
-
-    let updateWord (word: string) (newDefinition: string) (dict: DictionaryMap) : Result<DictionaryMap, string> =
-        if String.IsNullOrWhiteSpace word then
-            Error "Word cannot be empty."
-        elif String.IsNullOrWhiteSpace newDefinition then
-            Error "Definition cannot be empty."
-        else
-            let trimmedDef = newDefinition.Trim()
-            match tryFindKeyCaseInsensitive word dict with
-            | Some existingKey ->
-                Ok (Map.add existingKey trimmedDef dict)
-            | None ->
-                Error (sprintf "The word '%s' was not found." (word.Trim()))
-
-    let deleteWord (word: string) (dict: DictionaryMap) : Result<DictionaryMap, string> =
-        if String.IsNullOrWhiteSpace word then
-            Error "Word cannot be empty."
-        else
-            match tryFindKeyCaseInsensitive word dict with
-            | Some existingKey ->
-                Ok (Map.remove existingKey dict)
-            | None ->
-                Error (sprintf "The word '%s' was not found." (word.Trim()))
 
     let defaultFilePath = "dictionary.json"
 
