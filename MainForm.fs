@@ -26,7 +26,7 @@ type MainForm() as this =
     // Main Controls
     let splitMain = new SplitContainer()
     let gridWords = new DataGridView()
-s
+
     // Status Bar
     let statusStrip = new StatusStrip()
     let statusWordsCount = new ToolStripStatusLabel()
