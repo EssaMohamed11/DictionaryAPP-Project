@@ -2,6 +2,7 @@ namespace DictionaryApp
 
 open System
 open System.IO
+open System.Text.Encodings.Web
 open System.Text.Json
 
 module DictionaryCore =
@@ -150,14 +151,19 @@ module DictionaryCore =
 
     let saveToFile (filePath: string) (dict: DictionaryMap) : Result<unit, string> =
         try
-            let options = JsonSerializerOptions(WriteIndented = true)
+            let options =
+                JsonSerializerOptions(
+                    WriteIndented = true,
+                    Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+                )
             let json = JsonSerializer.Serialize(toPlainDictionary dict, options)
             File.WriteAllText(filePath, json)
             Ok ()
         with ex ->
             Error $"Could not save dictionary to '{filePath}': {ex.Message}"
+
     let loadFromFile (filePath: string) : Result<DictionaryMap, string> =
-        if not (File.Exists filePath) then
+        if String.IsNullOrWhiteSpace filePath || not (File.Exists filePath) then
             Ok empty
         else
             try
@@ -168,8 +174,19 @@ module DictionaryCore =
                     Ok empty
                 else
                     plain
-                    |> Seq.map (fun kvp -> normalize kvp.Key, normalize kvp.Value)
-                    |> Map.ofSeq
+                    |> Seq.fold
+                        (fun acc kvp ->
+                            let word = normalize kvp.Key
+                            let definition = normalize kvp.Value
+
+                            if String.IsNullOrEmpty word then
+                                acc
+                            else
+                                // Keep one canonical entry per word (case-insensitive), matching addWord/updateWord invariants.
+                                match tryFindKeyCaseInsensitive word acc with
+                                | Some existingKey -> Map.add existingKey definition acc
+                                | None -> Map.add word definition acc)
+                        empty
                     |> Ok
             with ex ->
                 Error $"Could not load dictionary from '{filePath}': {ex.Message}"
