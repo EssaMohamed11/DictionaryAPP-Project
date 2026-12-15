@@ -33,6 +33,27 @@ type MainForm() as this =
     let statusSpacer = new ToolStripStatusLabel()
     let statusMessage = new ToolStripStatusLabel()
 
+    // Right Editor Panel Controls
+    let pnlRight = new Panel()
+    let lblWord = new Label()
+    let txtWord = new TextBox()
+    let lblDefinition = new Label()
+    let txtDefinition = new TextBox()
+    let btnAdd = new Button()
+    let btnUpdate = new Button()
+    let btnDelete = new Button()
+    let btnClear = new Button()
+    let grpFile = new GroupBox()
+    let btnSaveJson = new Button()
+    let btnLoadJson = new Button()
+    let btnSampleData = new Button()
+
+    // Clear Editor Inputs Function
+    let clearInputs () =
+        txtWord.Clear()
+        txtDefinition.Clear()
+        txtWord.Focus() |> ignore
+
     // Refresh Grid Function
     let refreshGrid (items: (string * string) list) =
         gridWords.Rows.Clear()
@@ -165,6 +186,132 @@ type MainForm() as this =
 
         splitMain.Panel1.Controls.Add(gridWords)
 
+        // Right Editor Panel
+        pnlRight.Dock <- DockStyle.Fill
+        pnlRight.BackColor <- Color.FromArgb(248, 250, 253)
+        pnlRight.Padding <- Padding(18)
+
+        lblWord.AutoSize <- true
+        lblWord.Location <- Point(18, 20)
+        lblWord.Text <- "Word"
+        lblWord.ForeColor <- Color.FromArgb(35, 48, 70)
+        lblWord.Font <- new Font("Segoe UI", 9.5f, FontStyle.Bold)
+
+        txtWord.Location <- Point(18, 45)
+        txtWord.Size <- Size(300, 30)
+        txtWord.Anchor <- AnchorStyles.Top ||| AnchorStyles.Left ||| AnchorStyles.Right
+        txtWord.Font <- new Font("Segoe UI", 10.0f)
+        txtWord.PlaceholderText <- "Enter a word"
+
+        lblDefinition.AutoSize <- true
+        lblDefinition.Location <- Point(18, 91)
+        lblDefinition.Text <- "Definition"
+        lblDefinition.ForeColor <- Color.FromArgb(35, 48, 70)
+        lblDefinition.Font <- new Font("Segoe UI", 9.5f, FontStyle.Bold)
+
+        txtDefinition.Location <- Point(18, 116)
+        txtDefinition.Size <- Size(300, 130)
+        txtDefinition.Multiline <- true
+        txtDefinition.ScrollBars <- ScrollBars.Vertical
+        txtDefinition.Anchor <-
+            AnchorStyles.Top ||| AnchorStyles.Left ||| AnchorStyles.Right
+        txtDefinition.Font <- new Font("Segoe UI", 10.0f)
+        txtDefinition.PlaceholderText <- "Enter the definition"
+
+        btnAdd.Location <- Point(18, 263)
+        btnAdd.Size <- Size(142, 36)
+        btnAdd.Text <- "Add"
+        btnAdd.FlatStyle <- FlatStyle.Flat
+        btnAdd.FlatAppearance.BorderSize <- 0
+        btnAdd.BackColor <- Color.FromArgb(42, 140, 88)
+        btnAdd.ForeColor <- Color.White
+        btnAdd.Font <- new Font("Segoe UI", 9.0f, FontStyle.Bold)
+        btnAdd.Anchor <- AnchorStyles.Top ||| AnchorStyles.Left
+
+        btnUpdate.Location <- Point(176, 263)
+        btnUpdate.Size <- Size(142, 36)
+        btnUpdate.Text <- "Update"
+        btnUpdate.FlatStyle <- FlatStyle.Flat
+        btnUpdate.FlatAppearance.BorderSize <- 0
+        btnUpdate.BackColor <- Color.FromArgb(42, 92, 170)
+        btnUpdate.ForeColor <- Color.White
+        btnUpdate.Font <- new Font("Segoe UI", 9.0f, FontStyle.Bold)
+        btnUpdate.Anchor <- AnchorStyles.Top ||| AnchorStyles.Right
+
+        btnDelete.Location <- Point(18, 309)
+        btnDelete.Size <- Size(142, 36)
+        btnDelete.Text <- "Delete"
+        btnDelete.FlatStyle <- FlatStyle.Flat
+        btnDelete.FlatAppearance.BorderSize <- 0
+        btnDelete.BackColor <- Color.FromArgb(190, 62, 62)
+        btnDelete.ForeColor <- Color.White
+        btnDelete.Font <- new Font("Segoe UI", 9.0f, FontStyle.Bold)
+        btnDelete.Anchor <- AnchorStyles.Top ||| AnchorStyles.Left
+
+        btnClear.Location <- Point(176, 309)
+        btnClear.Size <- Size(142, 36)
+        btnClear.Text <- "Clear"
+        btnClear.FlatStyle <- FlatStyle.Flat
+        btnClear.FlatAppearance.BorderSize <- 0
+        btnClear.BackColor <- Color.FromArgb(220, 226, 235)
+        btnClear.ForeColor <- Color.FromArgb(35, 48, 70)
+        btnClear.Font <- new Font("Segoe UI", 9.0f, FontStyle.Bold)
+        btnClear.Anchor <- AnchorStyles.Top ||| AnchorStyles.Right
+
+        grpFile.Location <- Point(18, 367)
+        grpFile.Size <- Size(300, 150)
+        grpFile.Text <- "Dictionary File"
+        grpFile.ForeColor <- Color.FromArgb(35, 48, 70)
+        grpFile.Font <- new Font("Segoe UI", 9.5f, FontStyle.Bold)
+        grpFile.Anchor <-
+            AnchorStyles.Top ||| AnchorStyles.Left ||| AnchorStyles.Right
+
+        btnSaveJson.Location <- Point(14, 27)
+        btnSaveJson.Size <- Size(270, 32)
+        btnSaveJson.Text <- "Save JSON"
+        btnSaveJson.FlatStyle <- FlatStyle.Flat
+        btnSaveJson.FlatAppearance.BorderSize <- 0
+        btnSaveJson.BackColor <- Color.FromArgb(42, 92, 170)
+        btnSaveJson.ForeColor <- Color.White
+        btnSaveJson.Font <- new Font("Segoe UI", 9.0f, FontStyle.Bold)
+        btnSaveJson.Anchor <- AnchorStyles.Top ||| AnchorStyles.Left ||| AnchorStyles.Right
+
+        btnLoadJson.Location <- Point(14, 68)
+        btnLoadJson.Size <- Size(270, 32)
+        btnLoadJson.Text <- "Load JSON"
+        btnLoadJson.FlatStyle <- FlatStyle.Flat
+        btnLoadJson.FlatAppearance.BorderSize <- 0
+        btnLoadJson.BackColor <- Color.FromArgb(76, 122, 190)
+        btnLoadJson.ForeColor <- Color.White
+        btnLoadJson.Font <- new Font("Segoe UI", 9.0f, FontStyle.Bold)
+        btnLoadJson.Anchor <- AnchorStyles.Top ||| AnchorStyles.Left ||| AnchorStyles.Right
+
+        btnSampleData.Location <- Point(14, 109)
+        btnSampleData.Size <- Size(270, 26)
+        btnSampleData.Text <- "Load Sample Data"
+        btnSampleData.FlatStyle <- FlatStyle.Flat
+        btnSampleData.FlatAppearance.BorderSize <- 0
+        btnSampleData.BackColor <- Color.FromArgb(220, 226, 235)
+        btnSampleData.ForeColor <- Color.FromArgb(35, 48, 70)
+        btnSampleData.Font <- new Font("Segoe UI", 8.5f, FontStyle.Bold)
+        btnSampleData.Anchor <- AnchorStyles.Top ||| AnchorStyles.Left ||| AnchorStyles.Right
+
+        grpFile.Controls.Add(btnSaveJson)
+        grpFile.Controls.Add(btnLoadJson)
+        grpFile.Controls.Add(btnSampleData)
+
+        pnlRight.Controls.Add(lblWord)
+        pnlRight.Controls.Add(txtWord)
+        pnlRight.Controls.Add(lblDefinition)
+        pnlRight.Controls.Add(txtDefinition)
+        pnlRight.Controls.Add(btnAdd)
+        pnlRight.Controls.Add(btnUpdate)
+        pnlRight.Controls.Add(btnDelete)
+        pnlRight.Controls.Add(btnClear)
+        pnlRight.Controls.Add(grpFile)
+
+        splitMain.Panel2.Controls.Add(pnlRight)
+
         // Status Strip
         statusStrip.Dock <- DockStyle.Bottom
         statusStrip.SizingGrip <- false
@@ -188,6 +335,39 @@ type MainForm() as this =
         // Member 6: Right Editor Panel Controls & clearInputs
 
         // Member 6: Search & Selection Event Handlers
+
+        gridWords.SelectionChanged.Add(fun _ ->
+            if gridWords.SelectedRows.Count > 0 then
+                let selectedRow = gridWords.SelectedRows.[0]
+
+                if not (isNull selectedRow) then
+                    let wordValue = selectedRow.Cells.["ColWord"].Value
+                    let definitionValue = selectedRow.Cells.["ColDef"].Value
+
+                    txtWord.Text <-
+                        if isNull wordValue then "" else string wordValue
+
+                    txtDefinition.Text <-
+                        if isNull definitionValue then "" else string definitionValue)
+
+        let performSearch () =
+            let matches =
+                DictionaryCore.searchWords txtSearch.Text currentDictionary
+
+            refreshGrid matches
+            setStatus (sprintf "%d matching word(s) found." matches.Length) false
+
+        txtSearch.TextChanged.Add(fun _ -> performSearch ())
+        btnSearch.Click.Add(fun _ -> performSearch ())
+
+        btnResetSearch.Click.Add(fun _ ->
+            txtSearch.Clear()
+            refreshGrid (currentDictionary |> Map.toList)
+            setStatus "Search reset. Showing all entries." false)
+
+        btnClear.Click.Add(fun _ ->
+            clearInputs ()
+            setStatus "Inputs cleared." false)
 
         // Member 7: CRUD & JSON Event Handlers
 
