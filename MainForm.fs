@@ -475,8 +475,16 @@ type MainForm() as this =
 
         btnSampleData.Click.Add(fun _ ->
             currentDictionary <- DictionaryCore.sampleDictionary
-            refreshGrid (currentDictionary |> Map.toList)
+            performSearch ()
+            clearInputs ()
             setStatus "Sample dictionary loaded." false)
+
+        // Initial Data
+        refreshGrid (currentDictionary |> Map.toList)
+
+        setStatus
+            (sprintf "Ready. Data file: %s" (Path.GetFileName(defaultFilePath)))
+            false
 
         // Load the default file when it exists. An empty file result leaves sample data intact.
         if File.Exists(defaultFilePath) then
@@ -488,13 +496,6 @@ type MainForm() as this =
             | Ok _ -> ()
             | Error err ->
                 setStatus err true
-
-        // Initial Data
-        refreshGrid (currentDictionary |> Map.toList)
-
-        setStatus
-            (sprintf "Ready. Data file: %s" (Path.GetFileName(defaultFilePath)))
-            false
 
     // Public Members
     member _.CurrentDictionary
