@@ -371,6 +371,124 @@ type MainForm() as this =
 
         // Member 7: CRUD & JSON Event Handlers
 
+        btnAdd.Click.Add(fun _ ->
+            let result =
+                DictionaryCore.addWord txtWord.Text txtDefinition.Text currentDictionary
+
+            match result with
+            | Ok newDict ->
+                currentDictionary <- newDict
+                performSearch ()
+                clearInputs ()
+                setStatus "Word added successfully." false
+                MessageBox.Show("The word was added successfully.", "Add word", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                |> ignore
+            | Error err ->
+                setStatus err true
+                MessageBox.Show(err, "Could not add word", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                |> ignore)
+
+        btnUpdate.Click.Add(fun _ ->
+            let result =
+                DictionaryCore.updateWord txtWord.Text txtDefinition.Text currentDictionary
+
+            match result with
+            | Ok newDict ->
+                currentDictionary <- newDict
+                performSearch ()
+                clearInputs ()
+                setStatus "Word updated successfully." false
+                MessageBox.Show("The word was updated successfully.", "Update word", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                |> ignore
+            | Error err ->
+                setStatus err true
+                MessageBox.Show(err, "Could not update word", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                |> ignore)
+
+        btnDelete.Click.Add(fun _ ->
+            let word = txtWord.Text.Trim()
+
+            if not (String.IsNullOrWhiteSpace word) then
+                let answer =
+                    MessageBox.Show(
+                        sprintf "Are you sure you want to delete '%s'?" word,
+                        "Confirm deletion",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Warning
+                    )
+
+                if answer = DialogResult.Yes then
+                    match DictionaryCore.deleteWord word currentDictionary with
+                    | Ok newDict ->
+                        currentDictionary <- newDict
+                        performSearch ()
+                        clearInputs ()
+                        setStatus (sprintf "'%s' was deleted." word) false
+                        MessageBox.Show("The word was deleted successfully.", "Delete word", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                        |> ignore
+                    | Error err ->
+                        setStatus err true
+                        MessageBox.Show(err, "Could not delete word", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                        |> ignore
+            else
+                let err = "Select or enter a word to delete."
+                setStatus err true
+                MessageBox.Show(err, "Could not delete word", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                |> ignore)
+
+        btnSaveJson.Click.Add(fun _ ->
+            use dialog = new SaveFileDialog()
+            dialog.Filter <- "JSON Files (*.json)|*.json|All Files (*.*)|*.*"
+            dialog.DefaultExt <- "json"
+            dialog.AddExtension <- true
+            dialog.FileName <- Path.GetFileName(defaultFilePath)
+
+            if dialog.ShowDialog(this) = DialogResult.OK then
+                match DictionaryCore.saveToFile dialog.FileName currentDictionary with
+                | Ok () ->
+                    setStatus (sprintf "Dictionary saved to %s." dialog.FileName) false
+                    MessageBox.Show("The dictionary was saved successfully.", "Save dictionary", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    |> ignore
+                | Error err ->
+                    setStatus err true
+                    MessageBox.Show(err, "Could not save dictionary", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                    |> ignore)
+
+        btnLoadJson.Click.Add(fun _ ->
+            use dialog = new OpenFileDialog()
+            dialog.Filter <- "JSON Files (*.json)|*.json|All Files (*.*)|*.*"
+            dialog.FileName <- Path.GetFileName(defaultFilePath)
+
+            if dialog.ShowDialog(this) = DialogResult.OK then
+                match DictionaryCore.loadFromFile dialog.FileName with
+                | Ok loaded ->
+                    currentDictionary <- loaded
+                    performSearch ()
+                    clearInputs ()
+                    setStatus (sprintf "Dictionary loaded from %s." dialog.FileName) false
+                    MessageBox.Show("The dictionary was loaded successfully.", "Load dictionary", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    |> ignore
+                | Error err ->
+                    setStatus err true
+                    MessageBox.Show(err, "Could not load dictionary", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                    |> ignore)
+
+        btnSampleData.Click.Add(fun _ ->
+            currentDictionary <- DictionaryCore.sampleDictionary
+            refreshGrid (currentDictionary |> Map.toList)
+            setStatus "Sample dictionary loaded." false)
+
+        // Load the default file when it exists. An empty file result leaves sample data intact.
+        if File.Exists(defaultFilePath) then
+            match DictionaryCore.loadFromFile defaultFilePath with
+            | Ok loaded when not (Map.isEmpty loaded) ->
+                currentDictionary <- loaded
+                refreshGrid (currentDictionary |> Map.toList)
+                setStatus (sprintf "Loaded data from %s." (Path.GetFileName(defaultFilePath))) false
+            | Ok _ -> ()
+            | Error err ->
+                setStatus err true
+
         // Initial Data
         refreshGrid (currentDictionary |> Map.toList)
 

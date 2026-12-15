@@ -1,0 +1,17 @@
+{
+  "Algebraic Data Type": "A type formed by combining other types using cases, such as a discriminated union.",
+  "Currying": "Transforming a function that takes multiple arguments into a chain of single-argument functions.",
+  "Discriminated Union": "An F# type whose value is one of several named cases, optionally carrying data in each case.",
+  "F#": "A strongly typed, functional-first programming language on .NET that also supports object-oriented programming.",
+  "Higher-Order Function": "A function that accepts another function as an argument, returns a function, or both.",
+  "Immutability": "A property of data that cannot be changed after it is created; updates produce new values instead.",
+  "Lambda Expression": "An unnamed function, commonly written in F# with the fun keyword.",
+  "Map": "An immutable key-value collection in F# that stores entries in key order and supports efficient lookup.",
+  "Option Type": "The F# type option<'T>, which represents either Some value or None when a value may be absent.",
+  "Partial Application": "Creating a new function by supplying some, but not all, arguments to a function.",
+  "Pattern Matching": "Selecting behavior by examining a value's shape or case, commonly with match ... with in F#.",
+  "Pipeline Operator": "The |> operator, which passes the value on its left as the final argument to the function on its right.",
+  "Recursion": "A technique where a function solves a problem by calling itself on a smaller or simpler input.",
+  "Result Type": "The F# type Result<'T, 'Error>, which represents either Ok value or Error error for an operation that can fail.",
+  "Side Effect": "An observable interaction beyond returning a value, such as writing a file or displaying a message."
+}
