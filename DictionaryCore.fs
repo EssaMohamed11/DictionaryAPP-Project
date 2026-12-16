@@ -7,23 +7,7 @@ open System.Text.Json
 
 module DictionaryCore =
 
-    type DictionaryEntry =
-        { Word: string
-          Definition: string }
-
-    type DictionaryMap = Map<string, string>
-    type Dictionary = DictionaryMap
-
-    type SearchMatchKind =
-        | Unfiltered = 0
-        | ExactWord = 1
-        | WordPrefix = 2
-        | WordSubstring = 3
-        | DefinitionKeyword = 4
-
-    type SearchResult =
-        { Entry: DictionaryEntry
-          MatchKind: SearchMatchKind }
+    type Dictionary = Map<string, string>
 
     let private normalize (value: string) : string =
         if isNull value then "" else value.Trim()
@@ -31,25 +15,20 @@ module DictionaryCore =
     let private containsIgnoreCase (source: string) (target: string) : bool =
         source.IndexOf(target, StringComparison.OrdinalIgnoreCase) >= 0
 
-    let private classifyMatch
-        (query: string)
-        (includeDefinitions: bool)
-        (word: string)
-        (definition: string)
-        : SearchMatchKind option =
+    let private matchPriority (query: string) (word: string) (definition: string) : int option =
         if String.Equals(word, query, StringComparison.OrdinalIgnoreCase) then
-            Some SearchMatchKind.ExactWord
+            Some 1
         elif word.StartsWith(query, StringComparison.OrdinalIgnoreCase) then
-            Some SearchMatchKind.WordPrefix
+            Some 2
         elif containsIgnoreCase word query then
-            Some SearchMatchKind.WordSubstring
-        elif includeDefinitions && containsIgnoreCase definition query then
-            Some SearchMatchKind.DefinitionKeyword
+            Some 3
+        elif containsIgnoreCase definition query then
+            Some 4
         else
             None
 
-    let search (query: string) (includeDefinitions: bool) (dict: DictionaryMap) : SearchResult list =
-        let cleanQuery = normalize query
+    let searchWords (keyword: string) (dict: Dictionary) : (string * string) list =
+        let cleanQuery = normalize keyword
 
         dict
         |> Map.toSeq
@@ -60,26 +39,19 @@ module DictionaryCore =
             if String.IsNullOrEmpty word then
                 None
             elif String.IsNullOrEmpty cleanQuery then
-                Some
-                    { Entry = { Word = word; Definition = def }
-                      MatchKind = SearchMatchKind.Unfiltered }
+                Some(0, word, def)
             else
-                classifyMatch cleanQuery includeDefinitions word def
-                |> Option.map (fun kind ->
-                    { Entry = { Word = word; Definition = def }
-                      MatchKind = kind }))
-        |> Seq.sortWith (fun a b ->
-            let tierCmp = compare a.MatchKind b.MatchKind
+                matchPriority cleanQuery word def
+                |> Option.map (fun priority -> priority, word, def))
+        |> Seq.sortWith (fun (p1, w1, _) (p2, w2, _) ->
+            let priorityCmp = compare p1 p2
 
-            if tierCmp <> 0 then
-                tierCmp
+            if priorityCmp <> 0 then
+                priorityCmp
             else
-                String.Compare(a.Entry.Word, b.Entry.Word, StringComparison.OrdinalIgnoreCase))
+                String.Compare(w1, w2, StringComparison.OrdinalIgnoreCase))
+        |> Seq.map (fun (_, word, def) -> word, def)
         |> Seq.toList
-
-    let searchWords (keyword: string) (dict: Dictionary) : (string * string) list =
-        search keyword true dict
-        |> List.map (fun r -> r.Entry.Word, r.Entry.Definition)
 
     let empty : Dictionary = Map.empty
 
@@ -96,7 +68,7 @@ module DictionaryCore =
         ]
         |> Map.ofList
 
-    let private tryFindKeyCaseInsensitive (word: string) (dict: DictionaryMap) : string option =
+    let private tryFindKeyCaseInsensitive (word: string) (dict: Dictionary) : string option =
         let target = word.Trim()
         dict
         |> Map.tryPick (fun key _ ->
@@ -104,7 +76,7 @@ module DictionaryCore =
             then Some key
             else None)
 
-    let addWord (word: string) (definition: string) (dict: DictionaryMap) : Result<DictionaryMap, string> =
+    let addWord (word: string) (definition: string) (dict: Dictionary) : Result<Dictionary, string> =
         if String.IsNullOrWhiteSpace word then
             Error "Word cannot be empty."
         elif String.IsNullOrWhiteSpace definition then
@@ -118,7 +90,7 @@ module DictionaryCore =
             | None ->
                 Ok (Map.add trimmedWord trimmedDef dict)
 
-    let updateWord (word: string) (newDefinition: string) (dict: DictionaryMap) : Result<DictionaryMap, string> =
+    let updateWord (word: string) (newDefinition: string) (dict: Dictionary) : Result<Dictionary, string> =
         if String.IsNullOrWhiteSpace word then
             Error "Word cannot be empty."
         elif String.IsNullOrWhiteSpace newDefinition then
@@ -131,7 +103,7 @@ module DictionaryCore =
             | None ->
                 Error (sprintf "The word '%s' was not found." (word.Trim()))
 
-    let deleteWord (word: string) (dict: DictionaryMap) : Result<DictionaryMap, string> =
+    let deleteWord (word: string) (dict: Dictionary) : Result<Dictionary, string> =
         if String.IsNullOrWhiteSpace word then
             Error "Word cannot be empty."
         else
@@ -144,12 +116,12 @@ module DictionaryCore =
 
     let defaultFilePath = "dictionary.json"
 
-    let private toPlainDictionary (dict: DictionaryMap) : Collections.Generic.Dictionary<string, string> =
+    let private toPlainDictionary (dict: Dictionary) : Collections.Generic.Dictionary<string, string> =
         let plain = Collections.Generic.Dictionary<string, string>()
         dict |> Map.iter (fun word definition -> plain.[word] <- definition)
         plain
 
-    let saveToFile (filePath: string) (dict: DictionaryMap) : Result<unit, string> =
+    let saveToFile (filePath: string) (dict: Dictionary) : Result<unit, string> =
         try
             let options =
                 JsonSerializerOptions(
@@ -162,7 +134,7 @@ module DictionaryCore =
         with ex ->
             Error $"Could not save dictionary to '{filePath}': {ex.Message}"
 
-    let loadFromFile (filePath: string) : Result<DictionaryMap, string> =
+    let loadFromFile (filePath: string) : Result<Dictionary, string> =
         if String.IsNullOrWhiteSpace filePath || not (File.Exists filePath) then
             Ok empty
         else
@@ -182,7 +154,7 @@ module DictionaryCore =
                             if String.IsNullOrEmpty word then
                                 acc
                             else
-                                // Keep one canonical entry per word (case-insensitive), matching addWord/updateWord invariants.
+                                // Avoid duplicate entries that differ only in letter case.
                                 match tryFindKeyCaseInsensitive word acc with
                                 | Some existingKey -> Map.add existingKey definition acc
                                 | None -> Map.add word definition acc)

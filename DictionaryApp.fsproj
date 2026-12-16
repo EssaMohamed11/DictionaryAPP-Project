@@ -9,7 +9,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- F# compiles files strictly in top-to-bottom order -->
     <Compile Include="DictionaryCore.fs" />
     <Compile Include="MainForm.fs" />
     <Compile Include="Program.fs" />

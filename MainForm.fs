@@ -378,9 +378,7 @@ type MainForm() as this =
         this.Controls.Add(pnlSearch)
         this.Controls.Add(pnlHeader)
 
-        // Member 6: Right Editor Panel Controls & clearInputs
-
-        // Member 6: Search & Selection Event Handlers
+        // Search & Selection Events
 
         gridWords.SelectionChanged.Add(fun _ ->
             if gridWords.SelectedRows.Count > 0 then
@@ -425,7 +423,7 @@ type MainForm() as this =
             clearInputs ()
             setStatus "Inputs cleared." false)
 
-        // Member 7: CRUD & JSON Event Handlers
+        // CRUD & File Events
 
         btnAdd.Click.Add(fun _ ->
             let result =
@@ -542,7 +540,7 @@ type MainForm() as this =
             (sprintf "Ready. Data file: %s" (Path.GetFileName(defaultFilePath)))
             false
 
-        // Load the default file when it exists (checking CWD first, then the app directory).
+        // Load dictionary.json at startup if found in working or app directory.
         let startupFilePath =
             if File.Exists(defaultFilePath) then
                 Some defaultFilePath
@@ -561,16 +559,3 @@ type MainForm() as this =
             | Error err ->
                 setStatus err true
         | None -> ()
-
-    // Public Members
-    member _.CurrentDictionary
-        with get () = currentDictionary
-        and set value = currentDictionary <- value
-
-    member _.DefaultFilePath = defaultFilePath
-
-    member _.RefreshGrid(items: (string * string) list) =
-        refreshGrid items
-
-    member _.SetStatus(msg: string, isError: bool) =
-        setStatus msg isError
