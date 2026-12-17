@@ -154,7 +154,6 @@ module DictionaryCore =
                             if String.IsNullOrEmpty word then
                                 acc
                             else
-                                // Avoid duplicate entries that differ only in letter case.
                                 match tryFindKeyCaseInsensitive word acc with
                                 | Some existingKey -> Map.add existingKey definition acc
                                 | None -> Map.add word definition acc)

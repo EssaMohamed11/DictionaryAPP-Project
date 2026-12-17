@@ -9,32 +9,26 @@ open DictionaryCore
 type MainForm() as this =
     inherit Form()
 
-    // Dictionary State
     let mutable currentDictionary: Dictionary = DictionaryCore.sampleDictionary
     let defaultFilePath: string = DictionaryCore.defaultFilePath
 
-    // Header Controls
     let pnlHeader = new Panel()
     let lblHeaderTitle = new Label()
 
-    // Search Controls
     let pnlSearch = new Panel()
     let tblSearch = new TableLayoutPanel()
     let txtSearch = new TextBox()
     let btnSearch = new Button()
     let btnResetSearch = new Button()
 
-    // Main Controls
     let splitMain = new SplitContainer()
     let gridWords = new DataGridView()
 
-    // Status Bar
     let statusStrip = new StatusStrip()
     let statusWordsCount = new ToolStripStatusLabel()
     let statusSpacer = new ToolStripStatusLabel()
     let statusMessage = new ToolStripStatusLabel()
 
-    // Right Editor Panel Controls
     let pnlRight = new Panel()
     let tblRight = new TableLayoutPanel()
     let tblActions = new TableLayoutPanel()
@@ -52,14 +46,12 @@ type MainForm() as this =
     let btnLoadJson = new Button()
     let btnSampleData = new Button()
 
-    // Clear Editor Inputs Function
     let clearInputs () =
         gridWords.ClearSelection()
         txtWord.Clear()
         txtDefinition.Clear()
         txtWord.Focus() |> ignore
 
-    // Refresh Grid Function
     let refreshGrid (items: (string * string) list) =
         gridWords.Rows.Clear()
 
@@ -68,7 +60,6 @@ type MainForm() as this =
 
         statusWordsCount.Text <- sprintf "Words: %d" items.Length
 
-    // Set Status Function
     let setStatus (msg: string) (isError: bool) =
         statusMessage.Text <- msg
         statusMessage.ForeColor <-
@@ -76,7 +67,6 @@ type MainForm() as this =
             else Color.DarkGreen
 
     do
-        // Main Form
         this.Text <- "Digital Dictionary (F#)"
         this.Size <- Size(980, 650)
         this.MinimumSize <- Size(760, 500)
@@ -84,7 +74,6 @@ type MainForm() as this =
         this.BackColor <- Color.White
         this.Font <- new Font("Segoe UI", 9.0f)
 
-        // Header
         pnlHeader.Dock <- DockStyle.Top
         pnlHeader.Height <- 70
         pnlHeader.BackColor <- Color.FromArgb(24, 39, 70)
@@ -98,7 +87,6 @@ type MainForm() as this =
 
         pnlHeader.Controls.Add(lblHeaderTitle)
 
-        // Search Panel
         pnlSearch.Dock <- DockStyle.Top
         pnlSearch.Height <- 62
         pnlSearch.BackColor <- Color.FromArgb(242, 245, 250)
@@ -141,7 +129,6 @@ type MainForm() as this =
         tblSearch.Controls.Add(btnResetSearch, 2, 0)
         pnlSearch.Controls.Add(tblSearch)
 
-        // Split Container
         splitMain.Dock <- DockStyle.Fill
         splitMain.Orientation <- Orientation.Vertical
         splitMain.FixedPanel <- FixedPanel.Panel2
@@ -151,7 +138,6 @@ type MainForm() as this =
         splitMain.Panel2MinSize <- 336
         splitMain.SplitterDistance <- 580
 
-        // DataGridView
         gridWords.Dock <- DockStyle.Fill
         gridWords.ReadOnly <- true
         gridWords.SelectionMode <- DataGridViewSelectionMode.FullRowSelect
@@ -187,13 +173,11 @@ type MainForm() as this =
         gridWords.DefaultCellStyle.SelectionForeColor <-
             Color.FromArgb(25, 40, 65)
 
-        // Word Column
         let wordColumn = new DataGridViewTextBoxColumn()
         wordColumn.Name <- "ColWord"
         wordColumn.HeaderText <- "Word"
         wordColumn.FillWeight <- 35.0f
 
-        // Definition Column
         let definitionColumn = new DataGridViewTextBoxColumn()
         definitionColumn.Name <- "ColDef"
         definitionColumn.HeaderText <- "Definition"
@@ -204,7 +188,6 @@ type MainForm() as this =
 
         splitMain.Panel1.Controls.Add(gridWords)
 
-        // Right Editor Panel
         pnlRight.Dock <- DockStyle.Fill
         pnlRight.AutoScroll <- true
         pnlRight.BackColor <- Color.FromArgb(248, 250, 253)
@@ -358,7 +341,6 @@ type MainForm() as this =
 
         splitMain.Panel2.Controls.Add(pnlRight)
 
-        // Status Strip
         statusStrip.Dock <- DockStyle.Bottom
         statusStrip.SizingGrip <- false
         statusStrip.BackColor <- Color.FromArgb(242, 245, 250)
@@ -372,13 +354,11 @@ type MainForm() as this =
         statusStrip.Items.Add(statusSpacer) |> ignore
         statusStrip.Items.Add(statusMessage) |> ignore
 
-        // Add Controls
         this.Controls.Add(splitMain)
         this.Controls.Add(statusStrip)
         this.Controls.Add(pnlSearch)
         this.Controls.Add(pnlHeader)
 
-        // Search & Selection Events
 
         gridWords.SelectionChanged.Add(fun _ ->
             if gridWords.SelectedRows.Count > 0 then
@@ -423,7 +403,6 @@ type MainForm() as this =
             clearInputs ()
             setStatus "Inputs cleared." false)
 
-        // CRUD & File Events
 
         btnAdd.Click.Add(fun _ ->
             let result =
@@ -533,14 +512,12 @@ type MainForm() as this =
             clearInputs ()
             setStatus "Sample dictionary loaded." false)
 
-        // Initial Data
         refreshGrid (allEntriesSorted ())
 
         setStatus
             (sprintf "Ready. Data file: %s" (Path.GetFileName(defaultFilePath)))
             false
 
-        // Load dictionary.json at startup if found in working or app directory.
         let startupFilePath =
             if File.Exists(defaultFilePath) then
                 Some defaultFilePath
